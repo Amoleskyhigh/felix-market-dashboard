@@ -36,14 +36,16 @@ jobs:
             sleep 1
           done
 
-          curl -sf http://127.0.0.1:8899/api/data > market-data-snapshot.json
           mkdir -p docs
-          cp market-data-snapshot.json docs/market-data-snapshot.json
+          CURL_URL=http://127.0.0.1:8899/api/data OUT=docs/market-data-snapshot.json bash scripts/update-snapshot-safe.sh
+          cp docs/market-data-snapshot.json market-data-snapshot.json
 
           kill "$SERVER_PID" || true
 
           # validate json
           node -e "const fs=require('fs'); JSON.parse(fs.readFileSync('market-data-snapshot.json','utf8')); JSON.parse(fs.readFileSync('docs/market-data-snapshot.json','utf8')); console.log('snapshot ok')"
+          python3 tests/test_shiller_metadata.py
+          node tests/server-forward-pe-and-snapshot.test.js
 
       - name: Commit and push if changed
         shell: bash

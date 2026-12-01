@@ -6,6 +6,6 @@
   "main": "market-server.js",
   "scripts": {
     "start": "node market-server.js",
-    "test": "node tests/forward-pe.test.js"
+    "test": "node tests/forward-pe.test.js && node tests/server-forward-pe-and-snapshot.test.js"
   }
 }

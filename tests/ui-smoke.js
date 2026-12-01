@@ -2,6 +2,7 @@
 
 const assert = require('assert');
 const { chromium } = require('/opt/homebrew/lib/node_modules/playwright');
+const BASE_URL = process.env.TEST_BASE_URL || 'http://127.0.0.1:8899';
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -10,7 +11,7 @@ const { chromium } = require('/opt/homebrew/lib/node_modules/playwright');
       const page = await browser.newPage({ viewport });
       const errors = [];
       page.on('pageerror', error => errors.push(String(error)));
-      await page.goto('http://127.0.0.1:8899/market-dashboard.html', { waitUntil: 'domcontentloaded' });
+      await page.goto(`${BASE_URL}/market-dashboard.html`, { waitUntil: 'domcontentloaded' });
       await page.locator('#chart-forward-pe').waitFor({ state: 'visible' });
       await page.waitForFunction(() => document.querySelectorAll('#forward-pe-latest .forward-pe-metric').length === 4, null, { timeout: 15000 });
       await page.locator('#status-bar.success').waitFor({ state: 'visible', timeout: 20000 });

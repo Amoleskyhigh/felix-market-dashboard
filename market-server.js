@@ -13,6 +13,19 @@ let lastPayloadCache = null;
 // parallel.  Give the scheduled snapshot job enough time to obtain a fresh
 // source before falling back to the previous snapshot.
 const API_BUDGET_MS = 20000;
+const PACIFIC_TZ = 'America/Los_Angeles';
+
+function pacificToday() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: PACIFIC_TZ, year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.filter(({ type }) => type !== 'literal').map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function isFuturePacificDate(date) {
+  return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && date > pacificToday();
+}
 
 try {
   if (fs.existsSync(SNAPSHOT_PATH)) {
@@ -76,8 +89,6 @@ async function fetchShillerPE() {
     try {
       const body = await fetchURL(url, 20000);
       const rows = [];
-      // Multpl's direct HTML uses <td>; Jina's stable fallback exposes the
-      // same table as Markdown.  Accept both while requiring a real date.
       const regex = url.startsWith('https://r.jina.ai/')
         ? /\|\s*([A-Z][a-z]{2}\s+\d{1,2},\s+\d{4})\s*\|\s*([\d]+(?:\.[\d]+)?)\s*\|/g
         : /<td>([A-Z][a-z]+\s+\d{1,2},\s+\d{4})<\/td>\s*<td>\s*[\s\S]*?([\d]+(?:\.[\d]+)?)\s*<\/td>/g;
@@ -86,10 +97,48 @@ async function fetchShillerPE() {
         const value = Number.parseFloat(m[2]);
         if (Number.isFinite(value)) rows.push({ date: m[1], value });
       }
-      if (rows.length) return { current: rows[0].value, history: rows.slice(0, 120).reverse() };
+      const validRows = rows
+        .map((row) => ({ ...row, parsed: new Date(row.date) }))
+      .filter((row) => !Number.isNaN(row.parsed.getTime()) && !isFuturePacificDate(row.parsed.toISOString().slice(0, 10)))
+        .sort((a, b) => b.parsed - a.parsed);
+      if (!validRows.length) continue;
+      const latest = validRows[0];
+      const asOf = latest.parsed.toISOString().slice(0, 10);
+      return {
+        current: latest.value,
+        history: validRows.slice(0, 120).map(({ date, value }) => ({ date, value })).reverse(),
+        status: 'available',
+        source: 'Multpl monthly table via Jina Reader',
+        asOf,
+        freshness: { asOf, maxAgeDays: 45, isFresh: true },
+        sourceStatus: 'ok'
+      };
     } catch {}
   }
-  return { current: null, history: [] };
+  return { current: null, history: [], dailyHistory: [], status: 'unavailable', source: null, asOf: null,
+    freshness: { asOf: null, maxAgeDays: 45, isFresh: false }, sourceStatus: 'failed' };
+}
+
+function normalizeShillerMetadata(input) {
+  const shiller = input && typeof input === 'object' ? { ...input } : {};
+  const history = Array.isArray(shiller.history) ? shiller.history.filter((row) => {
+    if (!row || !Number.isFinite(Number(row.value))) return false;
+    const parsed = new Date(row.date);
+    return !Number.isNaN(parsed.getTime()) && !isFuturePacificDate(parsed.toISOString().slice(0, 10));
+  }) : [];
+  const latest = history.reduce((best, row) => {
+    const parsed = new Date(row.date);
+    return !best || parsed > best.parsed ? { row, parsed } : best;
+  }, null);
+  if (!latest) return { current: null, history: [], dailyHistory: [], status: 'unavailable', source: null, asOf: null,
+    freshness: { asOf: null, maxAgeDays: 45, isFresh: false }, sourceStatus: 'failed' };
+  const asOf = latest.parsed.toISOString().slice(0, 10);
+  const today = pacificToday();
+  const ageDays = Math.floor((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${asOf}T00:00:00Z`)) / 86400000);
+  const isFresh = ageDays >= 0 && ageDays <= 45;
+  return { ...shiller, current: Number(latest.row.value), history, status: isFresh ? 'available' : 'stale',
+    source: 'Multpl monthly table via Jina Reader', asOf,
+    freshness: { asOf, ageDays, maxAgeDays: 45, isFresh }, sourceStatus: isFresh ? 'ok' : 'stale' };
 }
 
 async function fetchFearGreed() {
@@ -175,7 +224,7 @@ function loadSnapshotFallback() {
   try {
     if (!fs.existsSync(SNAPSHOT_PATH)) return null;
     const snap = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'));
-    return { ...snap, stale: true, source: 'snapshot-fallback' };
+    return { ...snap, shiller: normalizeShillerMetadata(snap.shiller), stale: true, source: 'snapshot-fallback' };
   } catch {
     return null;
   }
@@ -265,6 +314,9 @@ async function fetchUsdTwd() {
 }
 
 async function getAllData() {
+  if (process.env.MARKET_DATA_FIXTURE) {
+    return JSON.parse(fs.readFileSync(process.env.MARKET_DATA_FIXTURE, 'utf8'));
+  }
   const [qqq, smh, boxx, spy, spx, ixic, sox, qld, vix, usdtwd, dxy, tnx, shiller, fearGreed, creditSpread, copper, breadth] = await Promise.all([
     fetchYahooChart('QQQ'), fetchYahooChart('SMH'), fetchYahooChart('BOXX'), fetchYahooChart('SPY'), fetchYahooChart('^GSPC'),
     fetchYahooChart('^IXIC'), fetchYahooChart('^SOX'), fetchYahooChart('QLD'), fetchYahooChart('^VIX'), fetchUsdTwd(),
@@ -273,7 +325,8 @@ async function getAllData() {
   ]);
 
   const resolvedCreditSpread = creditSpread || lastGoodCreditSpread || loadSnapshotCreditSpreadFallback();
-  const payload = { qqq, smh, boxx, spy, spx, ixic, sox, qld, vix, usdtwd, twd: usdtwd, dxy, tnx, shiller, fearGreed, creditSpread: resolvedCreditSpread, copper, breadth, timestamp: Date.now() };
+  const normalizedShiller = normalizeShillerMetadata(shiller);
+  const payload = { qqq, smh, boxx, spy, spx, ixic, sox, qld, vix, usdtwd, twd: usdtwd, dxy, tnx, shiller: normalizedShiller, fearGreed, creditSpread: resolvedCreditSpread, copper, breadth, timestamp: Date.now() };
   if (isHealthyPayload(payload)) lastPayloadCache = payload;
   return payload;
 }
@@ -295,6 +348,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (urlPath === '/api/health') {
+      if (process.env.MARKET_DATA_FIXTURE) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, fixture: true, timestamp: Date.now() }));
+        return;
+      }
       const cached = getCachedFallback();
       const ageMs = Date.now() - (cached?.timestamp || 0);
       const ok = isHealthyPayload(cached);

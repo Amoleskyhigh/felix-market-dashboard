@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TMP="/tmp/market-snapshot-$$.json"
-OUT="docs/market-data-snapshot.json"
+TMP="${TMP:-/tmp/market-snapshot-$$.json}"
+OUT="${OUT:-docs/market-data-snapshot.json}"
 
-CURL_URL="http://127.0.0.1:8899/api/data"
+CURL_URL="${CURL_URL:-http://127.0.0.1:8899/api/data}"
 if ! curl -fsS --connect-timeout 5 --retry 1 --retry-delay 1 --retry-connrefused --max-time 25 "$CURL_URL" > "$TMP"; then
   code=$?
   [ "$code" -eq 0 ] && code=1
@@ -19,6 +19,8 @@ fi
 
 python3 - <<'PY' "$TMP" "$OUT"
 import json,sys,time,os
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 p=sys.argv[1]
 out=sys.argv[2]
 d=json.load(open(p))
@@ -63,6 +65,37 @@ for path,name in checks:
     v=req(path)
     if v is None:
         missing.append(name)
+
+shiller=d.get('shiller') or {}
+required_shiller=('status','source','asOf','freshness','sourceStatus')
+if any(k not in shiller for k in required_shiller):
+    missing.append('shiller_metadata')
+elif shiller.get('status') not in ('available','stale','unavailable'):
+    missing.append('shiller_status')
+elif shiller.get('status') == 'unavailable':
+    if (shiller.get('current') is not None or shiller.get('asOf') is not None
+            or shiller.get('source') is not None
+            or shiller.get('sourceStatus') != 'failed'
+            or shiller.get('history') not in (None, [])
+            or 'dailyHistory' not in shiller
+            or shiller.get('dailyHistory') != []
+            or (shiller.get('freshness') or {}).get('isFresh') is not False):
+        missing.append('shiller_unavailable_metadata_mismatch')
+else:
+    freshness=shiller.get('freshness') or {}
+    if not shiller.get('source') or not shiller.get('asOf') or 'isFresh' not in freshness:
+        missing.append('shiller_metadata_incomplete')
+    else:
+        try:
+            as_of=date.fromisoformat(shiller['asOf'])
+            if as_of > datetime.now(ZoneInfo('America/Los_Angeles')).date() or freshness.get('asOf') != shiller['asOf']:
+                missing.append('shiller_invalid_asof')
+        except (TypeError, ValueError):
+            missing.append('shiller_invalid_asof')
+    if shiller.get('sourceStatus') not in ('ok','stale'):
+        missing.append('shiller_source_status')
+    if freshness.get('isFresh') != (shiller.get('status') == 'available'):
+        missing.append('shiller_freshness_mismatch')
 
 ts=d.get('timestamp')
 if not isinstance(ts,(int,float)):
