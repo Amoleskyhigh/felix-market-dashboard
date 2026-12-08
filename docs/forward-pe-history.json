@@ -5332,9 +5332,80 @@
           }
         }
       }
+    },
+    {
+      "date": "2026-12-08",
+      "asOf": "2026-12-08",
+      "retrievedAt": "2026-12-08T07:50:26.540Z",
+      "etfs": {
+        "SPY": {
+          "value": null,
+          "status": "unavailable",
+          "coverage": 0,
+          "totalHoldings": 0,
+          "selectedHoldings": 0,
+          "coveredHoldings": 0,
+          "selectedWeight": 0,
+          "asOf": "2026-12-08",
+          "retrievedAt": "2026-12-08T07:50:26.540Z",
+          "sources": {
+            "holdings": "Alpha Vantage ETF_PROFILE",
+            "constituentForwardPE": "Yahoo Finance quote endpoint forwardPE via cookie/crumb (analyst consensus; quote-page fallback; trailingPE excluded)"
+          },
+          "error": "ALPHA_VANTAGE_API_KEY is not configured; N/A recorded."
+        },
+        "QQQ": {
+          "value": null,
+          "status": "unavailable",
+          "coverage": 0,
+          "totalHoldings": 0,
+          "selectedHoldings": 0,
+          "coveredHoldings": 0,
+          "selectedWeight": 0,
+          "asOf": "2026-12-08",
+          "retrievedAt": "2026-12-08T07:50:26.540Z",
+          "sources": {
+            "holdings": "Alpha Vantage ETF_PROFILE",
+            "constituentForwardPE": "Yahoo Finance quote endpoint forwardPE via cookie/crumb (analyst consensus; quote-page fallback; trailingPE excluded)"
+          },
+          "error": "ALPHA_VANTAGE_API_KEY is not configured; N/A recorded."
+        },
+        "SMH": {
+          "value": null,
+          "status": "unavailable",
+          "coverage": 0,
+          "totalHoldings": 0,
+          "selectedHoldings": 0,
+          "coveredHoldings": 0,
+          "selectedWeight": 0,
+          "asOf": "2026-12-08",
+          "retrievedAt": "2026-12-08T07:50:26.540Z",
+          "sources": {
+            "holdings": "Alpha Vantage ETF_PROFILE",
+            "constituentForwardPE": "Yahoo Finance quote endpoint forwardPE via cookie/crumb (analyst consensus; quote-page fallback; trailingPE excluded)"
+          },
+          "error": "ALPHA_VANTAGE_API_KEY is not configured; N/A recorded."
+        },
+        "IGV": {
+          "value": null,
+          "status": "unavailable",
+          "coverage": 0,
+          "totalHoldings": 0,
+          "selectedHoldings": 0,
+          "coveredHoldings": 0,
+          "selectedWeight": 0,
+          "asOf": "2026-12-08",
+          "retrievedAt": "2026-12-08T07:50:26.540Z",
+          "sources": {
+            "holdings": "Alpha Vantage ETF_PROFILE",
+            "constituentForwardPE": "Yahoo Finance quote endpoint forwardPE via cookie/crumb (analyst consensus; quote-page fallback; trailingPE excluded)"
+          },
+          "error": "ALPHA_VANTAGE_API_KEY is not configured; N/A recorded."
+        }
+      }
     }
   ],
   "startedAt": "2026-08-25",
-  "lastUpdatedAt": "2026-12-07T23:40:12.458Z",
+  "lastUpdatedAt": "2026-12-08T07:50:26.540Z",
   "maxHoldingsPerETF": 200
 }
