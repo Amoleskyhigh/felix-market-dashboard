@@ -324,9 +324,48 @@ async function getAllData() {
     fetchYahooChart('HG=F'), fetchMarketBreadth()
   ]);
 
+  // A source can fail quickly with null instead of timing out.  In that case
+  // the Promise.race timeout fallback is bypassed, so recover each metric
+  // independently from the last snapshot and mark it as cached/stale.  This
+  // keeps one provider outage from producing a structurally incomplete API
+  // payload while making the provenance explicit to downstream QA/UI.
+  const cached = loadSnapshotFallback() || {};
+  const cachedMetric = (live, key, field = 'currentPrice') => {
+    if (live && Number.isFinite(live[field])) return { value: live, cached: false };
+    const old = cached[key];
+    if (old && Number.isFinite(old[field])) {
+      return { value: { ...old, stale: true, source: 'snapshot-cache' }, cached: true };
+    }
+    return { value: live, cached: false };
+  };
+  const qqqM = cachedMetric(qqq, 'qqq');
+  const smhM = cachedMetric(smh, 'smh');
+  const boxxM = cachedMetric(boxx, 'boxx');
+  const spyM = cachedMetric(spy, 'spy');
+  const spxM = cachedMetric(spx, 'spx');
+  const ixicM = cachedMetric(ixic, 'ixic');
+  const soxM = cachedMetric(sox, 'sox');
+  const qldM = cachedMetric(qld, 'qld');
+  const vixM = cachedMetric(vix, 'vix');
+  const usdtwdM = cachedMetric(usdtwd, 'usdtwd');
+  const dxyM = cachedMetric(dxy, 'dxy');
+  const tnxM = cachedMetric(tnx, 'tnx');
+  const copperM = cachedMetric(copper, 'copper');
+  const breadthM = cachedMetric(breadth, 'breadth', 'value');
+  const fearGreedValue = fearGreed && Number.isFinite(fearGreed.score)
+    ? fearGreed
+    : (cached.fearGreed && Number.isFinite(cached.fearGreed.score)
+      ? { ...cached.fearGreed, stale: true, source: 'snapshot-cache' }
+      : fearGreed);
+
   const resolvedCreditSpread = creditSpread || lastGoodCreditSpread || loadSnapshotCreditSpreadFallback();
   const normalizedShiller = normalizeShillerMetadata(shiller);
-  const payload = { qqq, smh, boxx, spy, spx, ixic, sox, qld, vix, usdtwd, twd: usdtwd, dxy, tnx, shiller: normalizedShiller, fearGreed, creditSpread: resolvedCreditSpread, copper, breadth, timestamp: Date.now() };
+  const sourceStatus = {};
+  for (const [key, meta] of Object.entries({ qqq: qqqM, smh: smhM, boxx: boxxM, spy: spyM, spx: spxM, ixic: ixicM, sox: soxM, qld: qldM, vix: vixM, usdtwd: usdtwdM, dxy: dxyM, tnx: tnxM, copper: copperM, breadth: breadthM })) {
+    sourceStatus[key] = meta.cached ? 'snapshot-cache' : (meta.value ? 'live' : 'unavailable');
+  }
+  sourceStatus.fearGreed = fearGreedValue?.source === 'snapshot-cache' ? 'snapshot-cache' : (fearGreedValue ? 'live' : 'unavailable');
+  const payload = { qqq: qqqM.value, smh: smhM.value, boxx: boxxM.value, spy: spyM.value, spx: spxM.value, ixic: ixicM.value, sox: soxM.value, qld: qldM.value, vix: vixM.value, usdtwd: usdtwdM.value, twd: usdtwdM.value, dxy: dxyM.value, tnx: tnxM.value, shiller: normalizedShiller, fearGreed: fearGreedValue, creditSpread: resolvedCreditSpread, copper: copperM.value, breadth: breadthM.value, sourceStatus, timestamp: Date.now() };
   if (isHealthyPayload(payload)) lastPayloadCache = payload;
   return payload;
 }
