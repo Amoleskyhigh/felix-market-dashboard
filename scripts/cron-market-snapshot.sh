@@ -96,7 +96,7 @@ if [ "$READY_TO_UPDATE" -eq 1 ]; then
   fi
 
   if run_cmd bash scripts/check-server-safe.sh "$PORT"; then
-    if run_cmd MARKET_SNAPSHOT_PORT="$PORT" CURL_URL="http://127.0.0.1:$PORT/api/data" bash scripts/update-snapshot-safe.sh; then
+    if run_cmd env MARKET_SNAPSHOT_PORT="$PORT" CURL_URL="http://127.0.0.1:$PORT/api/data" bash scripts/update-snapshot-safe.sh; then
       if run_cmd cp "$SNAPSHOT_FILE" "$ROOT_SNAPSHOT_FILE" \
         && validate_json "$SNAPSHOT_FILE" \
         && validate_json "$ROOT_SNAPSHOT_FILE"; then
