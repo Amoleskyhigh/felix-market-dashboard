@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PORT="${1:-8899}"
+PORT="${1:-${MARKET_SNAPSHOT_PORT:-8899}}"
 
 if lsof -iTCP:"$PORT" -sTCP:LISTEN -n -P >/dev/null 2>&1; then
   echo "server_listening:$PORT"

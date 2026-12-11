@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 TMP="${TMP:-/tmp/market-snapshot-$$.json}"
 OUT="${OUT:-docs/market-data-snapshot.json}"
 
-CURL_URL="${CURL_URL:-http://127.0.0.1:8899/api/data}"
+CURL_URL="${CURL_URL:-http://127.0.0.1:${MARKET_SNAPSHOT_PORT:-8899}/api/data}"
 if ! curl -fsS --connect-timeout 5 --retry 1 --retry-delay 1 --retry-connrefused --max-time 25 "$CURL_URL" > "$TMP"; then
   code=$?
   [ "$code" -eq 0 ] && code=1

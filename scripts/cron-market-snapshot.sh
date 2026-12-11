@@ -13,6 +13,7 @@ TMP_LOG="/tmp/cron-market-snapshot-$$.log"
 STARTED_SERVER=0
 READY_TO_UPDATE=1
 NODE_BIN="${NODE_BIN:-/opt/homebrew/opt/node@24/bin/node}"
+PORT="${MARKET_SNAPSHOT_PORT:-8899}"
 
 if [ ! -x "$NODE_BIN" ]; then
   NODE_BIN="$(command -v node 2>/dev/null || true)"
@@ -87,15 +88,15 @@ if [ "$READY_TO_UPDATE" -eq 1 ]; then
     FORWARD_PE_STATUS="Error [scripts/update-forward-pe-history.js failed]"
   fi
 
-  if ! run_cmd bash scripts/check-server-safe.sh 8899; then
-    if run_cmd nohup "$NODE_BIN" market-server.js >/tmp/market-server.log 2>&1 & then
+  if ! run_cmd bash scripts/check-server-safe.sh "$PORT"; then
+    if run_cmd nohup env PORT="$PORT" "$NODE_BIN" market-server.js >/tmp/market-server-"$PORT".log 2>&1 & then
       STARTED_SERVER=1
       sleep 3
     fi
   fi
 
-  if run_cmd bash scripts/check-server-safe.sh 8899; then
-    if run_cmd bash scripts/update-snapshot-safe.sh; then
+  if run_cmd bash scripts/check-server-safe.sh "$PORT"; then
+    if run_cmd MARKET_SNAPSHOT_PORT="$PORT" CURL_URL="http://127.0.0.1:$PORT/api/data" bash scripts/update-snapshot-safe.sh; then
       if run_cmd cp "$SNAPSHOT_FILE" "$ROOT_SNAPSHOT_FILE" \
         && validate_json "$SNAPSHOT_FILE" \
         && validate_json "$ROOT_SNAPSHOT_FILE"; then
@@ -107,7 +108,7 @@ if [ "$READY_TO_UPDATE" -eq 1 ]; then
       DATA_STATUS="Error [scripts/update-snapshot-safe.sh failed]"
     fi
   else
-    DATA_STATUS="Error [server health check failed on 8899]"
+    DATA_STATUS="Error [server health check failed on $PORT]"
   fi
 fi
 
