@@ -29,6 +29,8 @@ def validate_shiller(value):
         return False
     if as_of > date.today() or freshness.get("asOf") != value["asOf"]:
         return False
+    if value.get("sourceStatus") not in ("ok", "stale", "snapshot-cache"):
+        return False
     return freshness.get("isFresh") is (status == "available")
 
 

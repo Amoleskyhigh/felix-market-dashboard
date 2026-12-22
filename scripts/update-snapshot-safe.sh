@@ -92,7 +92,7 @@ else:
                 missing.append('shiller_invalid_asof')
         except (TypeError, ValueError):
             missing.append('shiller_invalid_asof')
-    if shiller.get('sourceStatus') not in ('ok','stale'):
+    if shiller.get('sourceStatus') not in ('ok','stale','snapshot-cache'):
         missing.append('shiller_source_status')
     if freshness.get('isFresh') != (shiller.get('status') == 'available'):
         missing.append('shiller_freshness_mismatch')
