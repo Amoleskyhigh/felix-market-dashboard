@@ -6188,7 +6188,7 @@
     {
       "date": "2026-12-23",
       "asOf": "2026-12-23",
-      "retrievedAt": "2026-12-23T23:40:10.492Z",
+      "retrievedAt": "2026-12-24T02:53:30.157Z",
       "etfs": {
         "SPY": {
           "value": 16.8,
@@ -6258,6 +6258,6 @@
     }
   ],
   "startedAt": "2026-08-25",
-  "lastUpdatedAt": "2026-12-23T23:40:10.492Z",
+  "lastUpdatedAt": "2026-12-24T02:53:30.157Z",
   "maxHoldingsPerETF": 200
 }
