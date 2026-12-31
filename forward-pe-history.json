@@ -6543,7 +6543,7 @@
     {
       "date": "2026-12-30",
       "asOf": "2026-12-30",
-      "retrievedAt": "2026-12-30T23:40:11.089Z",
+      "retrievedAt": "2026-12-31T02:58:30.210Z",
       "etfs": {
         "SPY": {
           "value": 16.54,
@@ -6570,12 +6570,12 @@
           "coveredHoldings": 0,
           "selectedWeight": 0,
           "asOf": "2026-12-30",
-          "retrievedAt": "2026-12-30T23:40:11.089Z",
+          "retrievedAt": "2026-12-31T02:58:30.210Z",
           "sources": {
             "holdings": "Alpha Vantage ETF_PROFILE",
             "constituentForwardPE": "Yahoo Finance quote endpoint forwardPE via cookie/crumb (analyst consensus; quote-page fallback; trailingPE excluded)"
           },
-          "error": "QQQ: ETF_PROFILE returned no holdings"
+          "error": "ALPHA_VANTAGE_API_KEY is not configured; N/A recorded."
         },
         "SMH": {
           "value": 10.91,
@@ -6613,6 +6613,6 @@
     }
   ],
   "startedAt": "2026-08-25",
-  "lastUpdatedAt": "2026-12-30T23:40:11.089Z",
+  "lastUpdatedAt": "2026-12-31T02:58:30.210Z",
   "maxHoldingsPerETF": 200
 }
