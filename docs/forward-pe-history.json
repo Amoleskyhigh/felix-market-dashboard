@@ -6681,9 +6681,80 @@
           }
         }
       }
+    },
+    {
+      "date": "2027-01-01",
+      "asOf": "2027-01-01",
+      "retrievedAt": "2027-01-01T23:40:11.987Z",
+      "etfs": {
+        "SPY": {
+          "value": 16.37,
+          "status": "available",
+          "coverage": 0.8693,
+          "totalHoldings": 503,
+          "selectedHoldings": 200,
+          "coveredHoldings": 199,
+          "selectedWeight": 0.870754,
+          "coveredWeight": 0.869252,
+          "asOf": "2027-01-01",
+          "retrievedAt": "2027-01-01T23:40:11.987Z",
+          "sources": {
+            "holdings": "Alpha Vantage ETF_PROFILE",
+            "constituentForwardPE": "Yahoo Finance quote endpoint forwardPE via cookie/crumb (analyst consensus; quote-page fallback; trailingPE excluded)"
+          }
+        },
+        "QQQ": {
+          "value": null,
+          "status": "unavailable",
+          "coverage": 0,
+          "totalHoldings": 0,
+          "selectedHoldings": 0,
+          "coveredHoldings": 0,
+          "selectedWeight": 0,
+          "asOf": "2027-01-01",
+          "retrievedAt": "2027-01-01T23:40:11.987Z",
+          "sources": {
+            "holdings": "Alpha Vantage ETF_PROFILE",
+            "constituentForwardPE": "Yahoo Finance quote endpoint forwardPE via cookie/crumb (analyst consensus; quote-page fallback; trailingPE excluded)"
+          },
+          "error": "QQQ: ETF_PROFILE returned no holdings"
+        },
+        "SMH": {
+          "value": 10.76,
+          "status": "available",
+          "coverage": 1,
+          "totalHoldings": 25,
+          "selectedHoldings": 25,
+          "coveredHoldings": 25,
+          "selectedWeight": 1,
+          "coveredWeight": 1,
+          "asOf": "2027-01-01",
+          "retrievedAt": "2027-01-01T23:40:11.987Z",
+          "sources": {
+            "holdings": "Alpha Vantage ETF_PROFILE",
+            "constituentForwardPE": "Yahoo Finance quote endpoint forwardPE via cookie/crumb (analyst consensus; quote-page fallback; trailingPE excluded)"
+          }
+        },
+        "IGV": {
+          "value": 20.96,
+          "status": "available",
+          "coverage": 0.9889,
+          "totalHoldings": 104,
+          "selectedHoldings": 104,
+          "coveredHoldings": 94,
+          "selectedWeight": 1,
+          "coveredWeight": 0.988861,
+          "asOf": "2027-01-01",
+          "retrievedAt": "2027-01-01T23:40:11.987Z",
+          "sources": {
+            "holdings": "Alpha Vantage ETF_PROFILE",
+            "constituentForwardPE": "Yahoo Finance quote endpoint forwardPE via cookie/crumb (analyst consensus; quote-page fallback; trailingPE excluded)"
+          }
+        }
+      }
     }
   ],
   "startedAt": "2026-08-25",
-  "lastUpdatedAt": "2027-01-01T03:06:03.762Z",
+  "lastUpdatedAt": "2027-01-01T23:40:11.987Z",
   "maxHoldingsPerETF": 200
 }
